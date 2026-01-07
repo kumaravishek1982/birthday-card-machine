@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Card Magic</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Handwritten Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+
+  <style>
+    .handwritten {
+      font-family: 'Patrick Hand', cursive;
+    }
+
+    @media print {
+      body * { display: none; }
+      .print-card, .print-card * { display: block; }
+      .print-card {
+        position: absolute;
+        top: 20%;
+        left: 10%;
+        right: 10%;
+        border: none !important;
+        box-shadow: none !important;
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-pink-200 via-yellow-100 to-purple-200 p-6">
+
+  <!-- Fun Page Title -->
+  <div class="text-center mb-8">
+    <h1 class="text-4xl md:text-5xl font-extrabold text-purple-800 drop-shadow">
+      🎉 The Ultimate Birthday Card Machine 🎉
+    </h1>
+    <p class="mt-2 text-gray-700">Because one great birthday message is never enough</p>
+  </div>
+
+  <div class="flex items-center justify-center">
+    <div class="bg-white/90 backdrop-blur shadow-xl rounded-2xl p-6 w-full max-w-5xl border border-pink-200">
+      <h2 class="text-2xl font-bold mb-2 text-center text-purple-700">🎂 Birthday Card Magic</h2>
+      <p class="text-center text-sm text-gray-600 mb-6">Generate, reorder, copy, and print your favorite cards</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Form -->
+        <div class="space-y-3">
+          <input id="name" class="w-full border rounded-xl p-2" placeholder="Name" />
+          <input id="age" type="number" class="w-full border rounded-xl p-2" placeholder="Age" />
+          <input id="hobby" class="w-full border rounded-xl p-2" placeholder="Hobby (e.g. hiking, gaming)" />
+
+          <button
+            onclick="generateMessage()"
+            class="w-full bg-gradient-to-r from-purple-600 to-pink-500 text-white rounded-xl py-2 mt-2 font-semibold hover:opacity-90 transition"
+          >
+            Generate Message
+          </button>
+        </div>
+
+        <!-- Card Stack -->
+        <div id="cardStack" class="space-y-4">
+          <div class="bg-gradient-to-br from-white to-pink-50 border-2 border-dashed border-pink-300 rounded-2xl p-6 text-center text-gray-400 italic">
+            Your generated cards will stack up here 👉 (drag to reorder)
+          </div>
+        </div>
+      </div>
+
+      <!-- Clear Button -->
+      <div class="mt-6 text-center">
+        <button
+          onclick="clearCards()"
+          class="px-6 py-2 rounded-xl border border-red-300 text-red-600 hover:bg-red-50 transition"
+        >
+          Clear all cards
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let draggedCard = null;
+
+    function generateMessage() {
+      const name = document.getElementById('name').value.trim();
+      const age = document.getElementById('age').value.trim();
+      const hobby = document.getElementById('hobby').value.trim();
+      const cardStack = document.getElementById('cardStack');
+
+      if (!name || !age || !hobby) return;
+
+      const jokes = [
+        `Happy ${age}th Birthday, ${name}! They say age is just a number — in your case, a very impressive one. May your day be full of ${hobby} and zero age-related math.`,
+        `${name}, congrats on turning ${age}! At this point, you're basically a professional at ${hobby}. Cake is mandatory.`,
+        `Happy Birthday, ${name}! ${age} years young and still crushing it at ${hobby}. May your candles be fewer than your talents.`,
+        `${name}, ${age} looks good on you — especially when combined with ${hobby}. Have an amazing birthday!`
+      ];
+
+      const message = jokes[Math.floor(Math.random() * jokes.length)];
+
+      const card = document.createElement('div');
+      card.className = "handwritten bg-gradient-to-br from-white to-pink-50 border border-pink-200 rounded-2xl p-5 shadow-sm cursor-move";
+      card.draggable = true;
+
+      card.innerHTML = `
+        <p class="text-xl text-gray-800 leading-relaxed text-center">${message}</p>
+        <p class="mt-4 text-sm text-gray-500 text-center">— with birthday cheer 🎈</p>
+        <div class="flex justify-center gap-3 mt-4 not-print">
+          <button onclick="copyCard(this)" class="text-sm px-3 py-1 border rounded-lg hover:bg-gray-50">Copy</button>
+          <button onclick="printCard(this)" class="text-sm px-3 py-1 border rounded-lg hover:bg-gray-50">Print</button>
+        </div>
+      `;
+
+      addDragAndDrop(card);
+      cardStack.prepend(card);
+    }
+
+    function clearCards() {
+      document.getElementById('cardStack').innerHTML = '';
+    }
+
+    function copyCard(button) {
+      const card = button.closest('[draggable]');
+      const text = card.innerText;
+      navigator.clipboard.writeText(text);
+      button.innerText = 'Copied!';
+      setTimeout(() => button.innerText = 'Copy', 1200);
+    }
+
+    function printCard(button) {
+      const card = button.closest('[draggable]');
+      card.classList.add('print-card');
+      window.print();
+      card.classList.remove('print-card');
+    }
+
+    function addDragAndDrop(card) {
+      card.addEventListener('dragstart', () => {
+        draggedCard = card;
+        setTimeout(() => card.classList.add('opacity-50'), 0);
+      });
+
+      card.addEventListener('dragend', () => {
+        draggedCard = null;
+        card.classList.remove('opacity-50');
+      });
+
+      card.addEventListener('dragover', e => e.preventDefault());
+
+      card.addEventListener('drop', e => {
+        e.preventDefault();
+        if (!draggedCard || draggedCard === card) return;
+        const stack = card.parentElement;
+        const cards = [...stack.children];
+        const draggedIndex = cards.indexOf(draggedCard);
+        const targetIndex = cards.indexOf(card);
+        stack.insertBefore(draggedCard, draggedIndex > targetIndex ? card : card.nextSibling);
+      });
+    }
+  </script>
+
+</body>
+</html>
